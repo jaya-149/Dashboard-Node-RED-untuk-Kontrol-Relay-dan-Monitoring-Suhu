@@ -1,6 +1,7 @@
 /*
  * Pertemuan 10 - Kontrol Jarak Jauh (ESP32 + DHT22 + MQTT)
- * Pin: DHT22 -> GPIO4 | Relay/LED -> GPIO26 | LED PWM -> GPIO2
+ * Pin: DHT22 -> GPIO4 | Relay -> GPIO26 | LED PWM -> GPIO2
+ * Topik: iot/<NIM>/sensor/suhu (kirim tiap 3 dtk), aktuator/relay (ON/OFF), aktuator/pwm (0-255)
  * Library: PubSubClient, "DHT sensor library" (Adafruit), Adafruit Unified Sensor
  * Berfungsi di board ESP32 core 2.x maupun 3.x.
  */
@@ -13,7 +14,7 @@ const char* WIFI_SSID = "Wokwi-GUEST";   // ganti SSID Wi-Fi jika pakai board as
 const char* WIFI_PASS = "";
 const char* MQTT_HOST = "broker.emqx.io"; // Wokwi: broker publik. Board asli + Mosquitto lokal: IP LAN laptop
 const int   MQTT_PORT = 1883;
-const char* BASE      = "iot/kelas";      // ganti: "iot/<NIM>"
+const char* BASE      = "iot/2410020149";        // ganti NIM dengan NIM Anda
 
 #define DHT_PIN    4
 #define DHT_TYPE   DHT22
@@ -28,7 +29,7 @@ DHT dht(DHT_PIN, DHT_TYPE);
 WiFiClient espClient;
 PubSubClient mqtt(espClient);
 
-String T_SUHU, T_RELAY, T_PWM, T_LED, T_RESET, S_RELAY, S_PWM;
+String T_SUHU, T_RELAY, T_PWM, S_RELAY, S_PWM;
 String relayState = "OFF";
 int pwmValue = 0;
 unsigned long lastPub = 0;
@@ -67,18 +68,13 @@ void callback(char* topic, byte* payload, unsigned int length) {
   String t = String(topic);
   Serial.printf("[MQTT] %s -> %s\n", topic, msg.c_str());
 
-  if (t == T_RELAY || t == T_LED) {
-    if (msg == "ON" || msg == "1") setRelay(true);
-    else if (msg == "OFF" || msg == "0") setRelay(false);
+  if (t == T_RELAY) {
+    if (msg == "ON") setRelay(true);
+    else if (msg == "OFF") setRelay(false);
     else { Serial.println("Perintah tidak dikenal"); return; }
   } else if (t == T_PWM) {
     pwmValue = constrain(msg.toInt(), 0, 255);
     pwmWrite(pwmValue);
-  } else if (t == T_RESET) {
-    if (msg != "RESET") return;
-    setRelay(false);
-    pwmValue = 0;
-    pwmWrite(0);
   }
   publishStatus();
 }
@@ -99,9 +95,7 @@ void connectMQTT() {
     if (mqtt.connect(cid.c_str())) {
       Serial.println(" terhubung");
       mqtt.subscribe(T_RELAY.c_str());
-      mqtt.subscribe(T_LED.c_str());
       mqtt.subscribe(T_PWM.c_str());
-      mqtt.subscribe(T_RESET.c_str());
       publishStatus();
     } else {
       Serial.printf(" gagal rc=%d, ulang 3 detik\n", mqtt.state());
@@ -121,9 +115,7 @@ void setup() {
   String b = String(BASE);
   T_SUHU = b + "/sensor/suhu";
   T_RELAY = b + "/aktuator/relay";
-  T_LED = b + "/aktuator/led";
   T_PWM = b + "/aktuator/pwm";
-  T_RESET = b + "/aktuator/reset";
   S_RELAY = b + "/status/relay";
   S_PWM = b + "/status/pwm";
 
