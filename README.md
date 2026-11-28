@@ -4,10 +4,10 @@ Arsitektur: **ESP32 / Python ⇄ Mosquitto (broker) ⇄ Node-RED Dashboard**
 
 | Fungsi | Topik | Arah |
 |---|---|---|
-| Suhu DHT22 (tiap 3 detik) | `iot/[NIM]/sensor/suhu` | Device → Node-RED |
-| Relay `"ON"`/`"OFF"` (GPIO 26) | `iot/[NIM]/aktuator/relay` | Node-RED → Device |
-| PWM 0–255 (LED GPIO 2) | `iot/[NIM]/aktuator/pwm` | Node-RED → Device |
-| Feedback status | `iot/[NIM]/status/relay`, `iot/[NIM]/status/pwm` | Device → Node-RED |
+| Suhu DHT22 (tiap 3 detik) | `iot/2410020149/sensor/suhu` | Device → Node-RED |
+| Relay `"ON"`/`"OFF"` (GPIO 26) | `iot/2410020149/aktuator/relay` | Node-RED → Device |
+| PWM 0–255 (LED GPIO 2) | `iot/2410020149/aktuator/pwm` | Node-RED → Device |
+| Feedback status | `iot/2410020149/status/relay`, `iot/[NIM]/status/pwm` | Device → Node-RED |
 
 ## Isi
 ```
